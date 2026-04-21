@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: recon-safe
+spec:
+  serviceAccountName: app-sa
+  automountServiceAccountToken: true
+  containers:
+  - name: recon
+    image: bitnami/kubectl
+    command: ["sleep", "3600"]

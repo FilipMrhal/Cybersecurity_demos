@@ -1,0 +1,6 @@
+blog.example.com
+app.example.com
+staging.example.com
+dev.example.com
+api.example.com
+docs.example.com

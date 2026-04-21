@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+echo "=== Subdomain Takeover Detection ==="
+echo ""
+echo "--- Step 1: Check for dangling CNAME ---"
+echo "dig blog.example.com CNAME +short"
+echo "# If points to deleted-app.azurewebsites.net and NXDOMAIN → vulnerable"
+echo ""
+echo "--- Step 2: Verify it's takeable ---"
+echo 'curl -s -o /dev/null -w "%{http_code}" https://blog.example.com'
+echo "# 404 or connection error = likely takeable"
+echo ""
+echo "--- Step 3: Scan at scale with subjack ---"
+echo "subjack -w subdomains.txt -t 100 -timeout 30 -ssl -v"
+echo ""
+echo "--- Remediation ---"
+echo "1. Remove DNS records when decommissioning services"
+echo "2. Regularly scan for dangling CNAMEs"
+echo "3. Use TXT verification records where supported"

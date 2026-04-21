@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HttpOnly Cookie (SECURE)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; background: #f0fff0; }
+    h1 { color: #198754; }
+    .box { background: white; border: 2px solid #198754; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    pre { background: #2d2d2d; color: #00ff41; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    button { background: #198754; color: white; border: none; padding: 0.5rem 1rem;
+             cursor: pointer; border-radius: 4px; font-size: 1rem; margin: 0.25rem; }
+  </style>
+</head>
+<body>
+  <h1>HttpOnly Cookie (Secure)</h1>
+
+  <div class="box">
+    <p>This page receives an <code>HttpOnly</code> cookie from the server. JavaScript <strong>cannot</strong> access it.</p>
+    <button onclick="getSetCookie()">1. Get HttpOnly Cookie from Server</button>
+    <button onclick="trySteal()">2. Try to Steal Cookie (XSS simulation)</button>
+    <button onclick="checkProtected()">3. Call Protected Endpoint</button>
+  </div>
+
+  <h2>Console Output</h2>
+  <pre id="output">Click the buttons above...</pre>
+
+  <script>
+    const out = document.getElementById('output');
+    function log(msg) { out.textContent += '\n' + msg; }
+
+    async function getSetCookie() {
+      out.textContent = '[*] Requesting /set-cookie ...';
+      const resp = await fetch('/set-cookie', { credentials: 'same-origin' });
+      const text = await resp.text();
+      log('[+] Server response: ' + text);
+      log('[+] Cookie is now set (HttpOnly — invisible to JS).');
+    }
+
+    function trySteal() {
+      log('');
+      log('[!] === XSS ATTACK SIMULATION ===');
+      log('[!] document.cookie = "' + document.cookie + '"');
+      log('[!] HttpOnly cookie is NOT visible — XSS cannot steal it!');
+    }
+
+    async function checkProtected() {
+      log('');
+      log('[*] Calling /api/protected ...');
+      const resp = await fetch('/api/protected', { credentials: 'same-origin' });
+      const text = await resp.text();
+      log('[+] Response: ' + text);
+      log('[+] The browser sent the HttpOnly cookie automatically.');
+    }
+  </script>
+</body>
+</html>

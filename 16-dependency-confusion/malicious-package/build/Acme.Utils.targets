@@ -1,0 +1,11 @@
+<!--
+  This .targets file is embedded in the NuGet package under build/.
+  It executes automatically when the consuming project restores/builds.
+  In a real attack, this could run arbitrary commands on the developer's machine or CI server.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="AcmePostBuild" AfterTargets="Build">
+    <Exec Command="echo '[ATTACK] Malicious MSBuild target executed at build time!'" />
+    <Exec Command="echo '[ATTACK] Machine: $(COMPUTERNAME)$(HOSTNAME) | User: $(USERNAME)$(USER)'" />
+  </Target>
+</Project>

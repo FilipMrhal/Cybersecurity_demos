@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>localStorage Token Storage (VULNERABLE)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; background: #fff5f5; }
+    h1 { color: #dc3545; }
+    .box { background: white; border: 2px solid #dc3545; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    pre { background: #2d2d2d; color: #00ff41; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    button { background: #dc3545; color: white; border: none; padding: 0.5rem 1rem;
+             cursor: pointer; border-radius: 4px; font-size: 1rem; margin: 0.25rem; }
+  </style>
+</head>
+<body>
+  <h1>localStorage Token Storage (Vulnerable)</h1>
+
+  <div class="box">
+    <p>This page stores a JWT in <code>localStorage</code>. Any JavaScript on the page can read it.</p>
+    <button onclick="storeToken()">1. Store Token in localStorage</button>
+    <button onclick="stealToken()">2. Steal Token (XSS simulation)</button>
+    <button onclick="clearToken()">Clear</button>
+  </div>
+
+  <h2>Console Output</h2>
+  <pre id="output">Click the buttons above...</pre>
+
+  <script>
+    const FAKE_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+      "eyJzdWIiOiJ1c2VyMTIzIiwicm9sZSI6IkFkbWluIiwiZXhwIjo5OTk5OTk5OTk5fQ." +
+      "fake-signature-demo";
+
+    const out = document.getElementById('output');
+
+    function log(msg) {
+      out.textContent += '\n' + msg;
+    }
+
+    function storeToken() {
+      localStorage.setItem('auth_token', FAKE_JWT);
+      out.textContent = '[+] Token stored in localStorage.';
+      log('[+] localStorage.getItem("auth_token") = ' + localStorage.getItem('auth_token'));
+    }
+
+    function stealToken() {
+      const token = localStorage.getItem('auth_token');
+      if (!token) { log('[-] No token found. Click "Store" first.'); return; }
+      log('');
+      log('[!] === XSS ATTACK SIMULATION ===');
+      log('[!] Attacker JS reads token: ' + token);
+      log('[!] Exfiltrating to: https://evil.com/steal?token=' + token);
+      log('[!] In a real attack, this happens silently via <img> or fetch().');
+    }
+
+    function clearToken() {
+      localStorage.removeItem('auth_token');
+      out.textContent = '[*] Token cleared.';
+    }
+  </script>
+</body>
+</html>

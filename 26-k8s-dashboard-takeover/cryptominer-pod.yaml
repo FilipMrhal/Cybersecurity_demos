@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cryptominer
+  labels:
+    app: miner
+spec:
+  containers:
+  - name: miner
+    image: alpine
+    command: ["sh", "-c", "while true; do echo 'mining...'; sleep 60; done"]
+    resources:
+      limits:
+        cpu: "4"
+        memory: "4Gi"

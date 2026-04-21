@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Demo 5: XSS via dangerouslySetInnerHTML</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; background: #f8f9fa; }
+    .comment { background: white; border: 1px solid #dee2e6; border-radius: 8px;
+               padding: 1rem; margin: 0.5rem 0; }
+    .comment-author { font-weight: bold; color: #495057; }
+    .comment-body { margin-top: 0.5rem; }
+    input, button { padding: 0.5rem; font-size: 1rem; }
+    input { width: 60%; border: 1px solid #ced4da; border-radius: 4px; }
+    button { background: #0d6efd; color: white; border: none; border-radius: 4px; cursor: pointer; margin-left: 0.5rem; }
+    .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+    h1 { color: #dc3545; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const PRELOADED_COMMENTS = [
+      { author: "Alice", body: "Great article!" },
+      { author: "Bob", body: "Thanks for sharing." },
+      {
+        author: "Mallory",
+        body: `Nice post! <img src=x onerror="alert('XSS: Cookie=' + document.cookie)" /> <b style="color:red">I just stole your cookies!</b>`
+      }
+    ];
+
+    function CommentApp() {
+      const [comments, setComments] = useState(PRELOADED_COMMENTS);
+      const [input, setInput] = useState('');
+
+      const addComment = () => {
+        if (!input.trim()) return;
+        setComments([...comments, { author: "You", body: input }]);
+        setInput('');
+      };
+
+      return (
+        <div>
+          <h1>Comment Board (Vulnerable)</h1>
+          <div className="warning">
+            <strong>Vulnerability:</strong> This app uses <code>dangerouslySetInnerHTML</code> to
+            render user comments, allowing script injection (XSS).
+          </div>
+
+          <div>
+            <input
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder='Try: <img src=x onerror="alert(1)" />'
+              onKeyDown={e => e.key === 'Enter' && addComment()}
+            />
+            <button onClick={addComment}>Post Comment</button>
+          </div>
+
+          <h2>Comments</h2>
+          {comments.map((c, i) => (
+            <div className="comment" key={i}>
+              <div className="comment-author">{c.author}</div>
+              {/* VULNERABLE — renders raw HTML from user input */}
+              <div className="comment-body" dangerouslySetInnerHTML={{ __html: c.body }} />
+            </div>
+          ))}
+
+          <hr style={{ marginTop: '2rem' }} />
+          <h2>Safe Version (for comparison)</h2>
+          {comments.map((c, i) => (
+            <div className="comment" key={i}>
+              <div className="comment-author">{c.author}</div>
+              {/* SAFE — React escapes text content by default */}
+              <div className="comment-body">{c.body}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<CommentApp />);
+  </script>
+</body>
+</html>

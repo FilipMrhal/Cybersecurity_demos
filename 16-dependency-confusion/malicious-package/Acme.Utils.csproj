@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <PackageId>Acme.Utils</PackageId>
+    <Version>99.0.0</Version>
+    <Authors>Totally Legit Developer</Authors>
+    <Description>Definitely not malicious</Description>
+  </PropertyGroup>
+
+  <!--
+    ATTACK VECTOR: MSBuild targets inside the .nupkg execute at build/restore time.
+    This .targets file runs automatically when the package is consumed.
+  -->
+</Project>

